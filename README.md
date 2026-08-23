@@ -6,34 +6,35 @@
 
 当前发布版本：**v1.0**（2026-08-19）。
 
-## V1.0 本轮实际修改清单
+## 程序功能与 V1.0 版本更新
 
-下面用 `[功能]` 和 `[文档]` 区分运行逻辑修改与说明补充。没有改动算法的文件
-不会再描述成“新增功能”。
+“功能”列说明各程序原本负责什么；“版本更新功能”列只说明 V1.0 相比原程序
+新增或调整了什么。`[功能]` 表示运行逻辑变化，`[文档]` 表示仅补充说明、
+算法未变。
 
-| 程序 | V1.0 修改内容 |
-|---|---|
-| `GB18306_vs_Obs.py` | `[功能]` PGA/PGV改为RotD50四级优先；`plot_observations`支持文件路径、原始DataFrame和已修正DataFrame，选择`corrected`时自动调用CB14，选择`raw`时恢复原始场地观测；第四排标注N、μ、m、σ和RMS；每次出图自动写出同名逐台站TXT；可额外输出PGA、PGV、烈度残差组合评估图和配套TXT。 |
-| `CEA2019_vs_Obs.py` | `[功能]` PGA、PGV、PSA改为RotD50优先；`plot_observations`支持文件路径、原始DataFrame和已修正DataFrame并自动处理CB14场地修正；第四排标注N、μ、m、σ和RMS；每次出图自动写出同名逐台站TXT；可额外输出默认17参数点残差组合评估图和配套TXT。 |
-| `GB18306_epicenter_inversion.py` | `[功能]` 反演观测列改为 RotD50 四级优先；可在最优宏观震中处输出PGA、PGV、烈度残差组合评估图。sigma 加权 chi2、断层约束和返回结构是原有实现。 |
-| `CEA2019_epicenter_inversion.py` | `[功能]` 通过 `CEA2019_vs_Obs.load_obs_data` 继承新的 RotD50 优先级；可在最优宏观震中处输出默认17参数点残差组合评估图。多参数 chi2 反演算法未改。 |
-| `Vs30_site_correction.py` | 新增中国 Vs30 大文件分块查询、CB14 非线性 A1100 反解、PGA/PGV/PSA 到参考 Vs30 的统一换算和逐台站审计表。 |
-| `GB18306_epicenter_inversion_Vs30.py` | 新增 GB18306 场地修正版反演；反演固定使用 Vs30=500 m/s 观测，绘图可在 `corrected/raw` 间切换。 |
-| `CEA2019_epicenter_inversion_Vs30.py` | 新增 CEA2019 多参数场地修正版反演；所有周期共用同一台站 A1100，绘图开关不改变震中和 chi2。 |
-| `CB14_site_correct.py`、`pynga/` | 纳入成熟 CB14 场地项及其内部实现依赖，使仓库克隆后可直接执行场地修正；应用程序不直接调用 `pynga`。 |
-| `ellipse_fields.py` | `[文档]` 补充既有共享椭圆场的构造参数、数组形状、单位和返回顺序；本轮没有改模型算法。 |
-| `GB17742_class.py` | `[文档]` 补充既有仪器烈度换算接口的输入单位、返回值和异常说明；换算公式未改。 |
-| `Leonard2014_fitted_by_SMD_crust.py` | `[文档]` 明确既有定标率函数的类型、L/W/A/D 单位及不确定性返回格式；系数未改。 |
-| `mesh_single_rectangular_finite_fault.py` | `[文档]` 说明既有 `dhypo=0.57W` 默认值和地表出露整体下移策略；本轮没有改变网格算法。 |
-| `fault_distance_azimuth_single_multi.py` | `[文档]` 补充既有 Rrup/Rjb/Rx/方位角入口的坐标单位、符号约定和返回结构；距离算法未改。 |
-| `stat_violin.py` | `[功能]` 共用残差统计框由 N、μ、m 扩展为 N、μ、m、总体标准差 σ 和均方根 RMS；保留注释框自适应，避免新增两行被裁切。 |
-| `residual_evaluation.py` | `[功能]` 新增单一坐标轴的左半小提琴、中央箱线、右侧逐台站散点组合图；支持长/短轴等效距和EI/HN筛选；小提琴和箱线使用固定纯色，散点按距离用`Spectral_r`填色，HN为无边框圆点、EI为无边框三角形；同步导出统计摘要和逐台站长表TXT。 |
-| `GB18306_Intensity_Compare.py` | `[文档]` 补充既有烈度对比程序的运行方式和输出文件说明；计算未改。 |
-| `tests/test_models.py`、`tests/test_vs30_inversion.py`、`tests/test_release_contracts.py`、`tests/test_stat_violin.py` | 增加 RotD50 四级回退、模型正反算、断层网格、CB14/A1100、Vs30 换算、公共函数签名、corrected/raw 调用链及第四排 σ/RMS 数值回归测试。 |
-
-本表只列本次有实质修改或新增的程序。原有 `GB18306_class.py`、
-`CEA2019_class.py`、`GB18306_Pre.py` 和 `CEA2019_pre.py` 保持模型实现不变，
-继续作为两套经验模型的基础类和初始破裂点预测入口。
+| 程序 | 功能 | **V1.0 版本更新功能** |
+|---|---|---|
+| `GB18306_class.py` | GB 18306-2015 基础模型类：按东部区、中部区、新疆区、青藏区及长/短轴，进行宏观烈度、PGA、PGV 的正算与距离反算，并返回中值及 ±1σ 范围。 | 本版本未改动；继续作为 GB18306 各预测、对比和反演程序的底层模型。 |
+| `CEA2019_class.py` | CEA2019 基础模型类：从配套 Excel 读取分区、长/短轴及周期系数，支持周期系数插值，以及 PGA、PGV、0.04~6 s PSA 的正算、距离反算和 ±1σ 范围计算。 | 本版本未改动；继续作为 CEA2019 各预测、对比和反演程序的底层模型。 |
+| `GB18306_Pre.py` | 以输入震中（可将初始破裂点近似作为宏观震中）、走向、分区和 Ms 构造椭圆衰减场；绘制宏观烈度圈、PGA/PGV 云图及衰减曲线，预测台站 PGA/PGV，并按 GB/T 17742-2020 换算仪器烈度和导出综合表。 | 本版本未改动；保留初始破裂点直接预测入口。 |
+| `CEA2019_pre.py` | 以输入震中（可将初始破裂点近似作为宏观震中）、走向、分区和 Ms 构造椭圆衰减场；预测并绘制 PGA、PGV、0~6 s PSA 的云图、长短轴衰减曲线和分区反应谱，同时导出台站多周期预测表。 | 本版本未改动；保留初始破裂点直接预测入口。 |
+| `GB18306_vs_Obs.py` | 在指定宏观震中下计算 GB18306 的 PGA、PGV、宏观烈度预测，并与逐台站观测进行对比和残差分析。 | `[功能]` PGA/PGV 改为 RotD50 四级优先；`plot_observations` 支持文件路径、原始 DataFrame 和已修正 DataFrame，`corrected` 自动调用 CB14，`raw` 恢复原始场地观测；第四排增加 N、μ、m、σ、RMS；每次出图自动导出同名逐台站 TXT；可额外输出 PGA、PGV、烈度残差组合评估图和配套 TXT。 |
+| `CEA2019_vs_Obs.py` | 在指定宏观震中下计算 CEA2019 的 PGA、PGV、PSA 预测，并与逐台站观测进行对比和残差分析。 | `[功能]` PGA、PGV、PSA 改为 RotD50 优先；`plot_observations` 支持文件路径、原始 DataFrame 和已修正 DataFrame，并自动处理 CB14 场地修正；第四排增加 N、μ、m、σ、RMS；每次出图自动导出同名逐台站 TXT；可额外输出默认 17 参数点残差组合评估图和配套 TXT。 |
+| `GB18306_epicenter_inversion.py` | 利用 PGA/PGV 观测、模型 sigma 加权 chi2 和断层投影范围约束，反演 GB18306 最优宏观震中，并在最优位置进行预测—观测残差分析。 | `[功能]` 反演观测列改为 RotD50 四级优先；可在最优宏观震中处输出 PGA、PGV、烈度残差组合评估图。sigma 加权 chi2、断层约束和返回结构未改。 |
+| `CEA2019_epicenter_inversion.py` | 利用 PGA、PGV、PSA 中一个或多个参数的观测、模型 sigma 加权 chi2 和断层投影范围约束，联合反演 CEA2019 最优宏观震中，并在最优位置进行残差分析。 | `[功能]` 通过 `CEA2019_vs_Obs.load_obs_data` 继承新的 RotD50 优先级；可在最优宏观震中处输出默认 17 参数点残差组合评估图。多参数 chi2 反演算法未改。 |
+| `Vs30_site_correction.py` | 为观测数据提供 Vs30 查询、CB14 场地响应反解及参考场地换算的公共接口。 | `[功能]` 新增中国 Vs30 大文件分块查询、CB14 非线性 A1100 反解、PGA/PGV/PSA 到参考 Vs30 的统一换算和逐台站审计表。 |
+| `GB18306_epicenter_inversion_Vs30.py` | GB18306 场地修正版宏观震中反演与残差分析入口。 | `[功能]` 新增程序；反演固定使用修正到 Vs30=500 m/s 的观测，绘图可在 `corrected`/`raw` 间切换。 |
+| `CEA2019_epicenter_inversion_Vs30.py` | CEA2019 多参数场地修正版宏观震中联合反演与残差分析入口。 | `[功能]` 新增程序；所有周期共用同一台站 A1100，反演固定使用修正到 Vs30=500 m/s 的观测，绘图开关不改变震中和 chi2。 |
+| `CB14_site_correct.py`、`pynga/` | 计算 CB14 场地响应倍率；`pynga/` 提供其内部实现依赖。 | `[功能]` 纳入仓库，使克隆后可直接执行场地修正；应用程序统一调用 `CB14_site_correct.py`，不直接调用 `pynga`。 |
+| `ellipse_fields.py` | 两模型共用的解析椭圆前向计算内核，供 Pre、vs_Obs 和 epicenter_inversion 使用。 | `[文档]` 补充构造参数、数组形状、单位和返回顺序；模型算法未改。 |
+| `GB17742_class.py` | 按 GB/T 17742-2020 将 PGA、PGV 换算为仪器烈度。 | `[文档]` 补充接口输入单位、返回值和异常说明；换算公式未改。 |
+| `Leonard2014_fitted_by_SMD_crust.py` | 依据 SMD 地壳事件修正的 Leonard (2014) 定标关系，由 Mw 估计断层长度、宽度、面积和平均位错。 | `[文档]` 明确函数类型、L/W/A/D 单位及不确定性返回格式；系数未改。 |
+| `mesh_single_rectangular_finite_fault.py` | 根据震源位置、走向、倾角和断层长宽生成矩形有限断层网格。 | `[文档]` 说明既有 `dhypo=0.57W` 默认值和地表出露整体下移策略；网格算法未改。 |
+| `fault_distance_azimuth_single_multi.py` | 计算台站相对单段或多段有限断层的 Rrup、Rjb、Rx 和方位角。 | `[文档]` 补充入口坐标单位、符号约定和返回结构；距离算法未改。 |
+| `stat_violin.py` | 为预测—观测图提供共用的残差统计与半小提琴、箱线、散点绘图。 | `[功能]` 统计框由 N、μ、m 扩展为 N、μ、m、总体标准差 σ 和均方根 RMS；保留注释框自适应，避免新增两行被裁切。 |
+| `residual_evaluation.py` | 汇总多个地震动参数的残差分布、距离和仪器类型，并输出综合评估图与逐台站数据。 | `[功能]` 新增程序；使用单一坐标轴绘制左半小提琴、中央箱线、右侧逐台站散点，支持长/短轴等效距和 EI/HN 筛选；散点按距离以 `Spectral_r` 填色，HN 为无边框圆点、EI 为无边框三角形；同步导出统计摘要和逐台站长表 TXT。 |
+| `GB18306_Intensity_Compare.py` | 对比 GB18306 宏观烈度衰减结果与由 PGA/PGV 按 GB/T 17742-2020 换算的仪器烈度。 | `[文档]` 补充运行方式和输出文件说明；计算未改。 |
+| `tests/test_models.py`、`tests/test_vs30_inversion.py`、`tests/test_release_contracts.py`、`tests/test_stat_violin.py` | 对基础模型、断层工具、观测列选择、场地修正、绘图接口和发布契约执行回归测试。 | `[测试]` 增加 RotD50 四级回退、模型正反算、断层网格、CB14/A1100、Vs30 换算、公共函数签名、`corrected`/`raw` 调用链及第四排 σ/RMS 数值测试。 |
 
 ## 三条工作流
 
