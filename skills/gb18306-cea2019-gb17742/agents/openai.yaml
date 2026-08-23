@@ -1,0 +1,6 @@
+interface:
+  display_name: "GB18306 / CEA2019 / GB17742 工具包"
+  short_description: "椭圆衰减预测、观测对比、震中反演与仪器烈度换算"
+  default_prompt: "Use $gb18306-cea2019-gb17742 to run the appropriate attenuation or intensity workflow and deliver validated figures and tables."
+policy:
+  allow_implicit_invocation: true

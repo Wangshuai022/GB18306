@@ -9,8 +9,8 @@
 ## 程序功能与 V1.0 版本更新
 
 “功能”列说明各程序原本负责什么；“版本更新功能”列只说明 V1.0 相比原程序
-新增或调整了什么。`[功能]` 表示运行逻辑变化，`[文档]` 表示仅补充说明、
-算法未变。
+新增或调整了什么。`[功能]` 表示运行逻辑变化，`[文档]` 表示仅补充说明，
+`[Skill]` 表示可独立安装的 Codex skill；算法未变的条目会明确说明。
 
 | 程序 | 功能 | **V1.0 版本更新功能** |
 |---|---|---|
@@ -35,6 +35,7 @@
 | `residual_evaluation.py` | 汇总多个地震动参数的残差分布、距离和仪器类型，并输出综合评估图与逐台站数据。 | `[功能]` 新增程序；使用单一坐标轴绘制左半小提琴、中央箱线、右侧逐台站散点，支持长/短轴等效距和 EI/HN 筛选；散点按距离以 `Spectral_r` 填色，HN 为无边框圆点、EI 为无边框三角形；同步导出统计摘要和逐台站长表 TXT。 |
 | `GB18306_Intensity_Compare.py` | 对比 GB18306 宏观烈度衰减结果与由 PGA/PGV 按 GB/T 17742-2020 换算的仪器烈度。 | `[文档]` 补充运行方式和输出文件说明；计算未改。 |
 | `tests/test_models.py`、`tests/test_vs30_inversion.py`、`tests/test_release_contracts.py`、`tests/test_stat_violin.py` | 对基础模型、断层工具、观测列选择、场地修正、绘图接口和发布契约执行回归测试。 | `[测试]` 增加 RotD50 四级回退、模型正反算、断层网格、CB14/A1100、Vs30 换算、公共函数签名、`corrected`/`raw` 调用链及第四排 σ/RMS 数值测试。 |
+| `skills/gb18306-cea2019-gb17742/` | 可独立安装、可转发的 Codex skill：统一封装 GB18306、CEA2019、GB/T 17742 的正反算、椭圆场、台站预测、观测对比、残差评估、宏观震中反演、四分区对比及可选 Vs30/CB14 场地修正工作流。 | `[Skill]` 新增完整 skill 目录、CEA2019 系数工作簿、CB14/pynga 运行依赖、公开定日示例数据、按需 references、安装说明和一键 smoke test；同时提供可直接下载的 ZIP。 |
 
 ## 三条工作流
 
@@ -71,6 +72,7 @@ CEA2019 图中如选择 `Intensity`，它是由预测 PGA/PGV 按 GB/T 17742-202
 | `stat_violin.py` | 预测—观测残差分布共用的半小提琴、箱线和散点绘图模块 |
 | `residual_evaluation.py` | 跨参数残差半小提琴—箱线—距离着色散点单子图组合图与配套TXT模块 |
 | `tests/` | 模型、反演、断层工具、观测优先级和 Vs30 修正回归测试 |
+| `skills/gb18306-cea2019-gb17742/` | GB18306、CEA2019、GB/T 17742 综合 Codex skill；包含运行代码、系数、示例、文档和自检脚本 |
 
 Pre、vs_Obs 和 epicenter_inversion 均通过 `ellipse_fields.py` 使用同一解析场，
 避免不同应用之间出现近场采样或插值差异。
@@ -266,6 +268,45 @@ result = invert_epicenter_gb18306_vs30(
     plot_path="GB18306_inversion_raw_observations.png",
 )
 ```
+
+## Codex Skill：安装与分享
+
+仓库已提供完整 skill 目录：
+[`skills/gb18306-cea2019-gb17742/`](skills/gb18306-cea2019-gb17742/)，
+也可直接下载
+[`gb18306-cea2019-gb17742-skill.zip`](skills/gb18306-cea2019-gb17742-skill.zip)。
+
+### 使用 `$skill-installer` 从 GitHub 安装
+
+```powershell
+python "$env:USERPROFILE\.codex\skills\.system\skill-installer\scripts\install-skill-from-github.py" `
+  --repo Wangshuai022/GB18306-CEA2019-GB17742 `
+  --path skills/gb18306-cea2019-gb17742
+```
+
+也可以直接告诉 Codex：
+
+```text
+使用 $skill-installer 从
+https://github.com/Wangshuai022/GB18306-CEA2019-GB17742/tree/main/skills/gb18306-cea2019-gb17742
+安装 skill。
+```
+
+安装完成后开启新任务，并通过 `$gb18306-cea2019-gb17742` 调用：
+
+```text
+Use $gb18306-cea2019-gb17742 to calculate CEA2019 PGA, PGV and PSA station predictions.
+```
+
+首次使用或复制到新机器后，可在选定的 Python 环境中执行：
+
+```powershell
+python "$env:USERPROFILE\.codex\skills\gb18306-cea2019-gb17742\scripts\smoke_test.py"
+```
+
+skill 已包含运行代码、CEA2019 Excel 系数、CB14/pynga 和公开定日示例数据。
+约 1.4 GB 的中国 Vs30 网格未打包；场地修正时可在观测表提供有效的
+`Vs30(m/s)`，或显式传入自己的 `vs30_path`。
 
 ## 环境与测试
 
